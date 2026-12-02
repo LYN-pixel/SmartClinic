@@ -1,0 +1,124 @@
+@model SmartClinic.ViewModels.Specialties.SpecialtyIndexViewModel
+@{
+    ViewData["Title"] = "Specialties";
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.SearchTerm);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Specialties</h1>
+    <a asp-action="Create" class="btn btn-primary">Add specialty</a>
+</div>
+
+@* Search + status filter: GET, so the values appear in the URL *@
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-5 col-lg-4">
+        <input type="text" name="search" value="@Model.SearchTerm"
+               class="form-control" placeholder="Search by name" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        @if (hasFilter)
+        {
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Result.Items.Any())
+{
+    <div class="text-center text-muted py-5">
+        @if (!hasFilter)
+        {
+            <p class="mb-2">No specialties found.</p>
+            <a asp-action="Create" class="btn btn-primary btn-sm">Add the first specialty</a>
+        }
+        else
+        {
+            <p class="mb-0">No specialties match your search or filter.</p>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted small">Page @Model.Result.Page of @Model.Result.TotalPages</p>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th class="text-center">Doctors</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Result.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Name</td>
+
+                        <td>@(string.IsNullOrWhiteSpace(item.Description) ? "-" : item.Description)</td>
+
+                        <td class="text-center">@item.DoctorCount</td>
+
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.Id"
+                               class="btn btn-sm btn-outline-secondary">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id"
+                               class="btn btn-sm btn-outline-primary">Edit</a>
+
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this specialty?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* Pager: every link carries the current search text and status filter *@
+    @if (Model.Result.TotalPages > 1)
+    {
+        <nav>
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(Model.Result.Page == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(Model.Result.Page - 1)"
+                       asp-route-search="@Model.SearchTerm">Previous</a>
+                </li>
+
+                @for (var p = 1; p <= Model.Result.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Result.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@p"
+                           asp-route-search="@Model.SearchTerm">@p</a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Result.Page == Model.Result.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(Model.Result.Page + 1)"
+                       asp-route-search="@Model.SearchTerm">Next</a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+}

@@ -1,0 +1,42 @@
+@model SmartClinic.ViewModels.Specialties.SpecialtyListItemViewModel
+@{
+    ViewData["Title"] = "Specialty details";
+}
+
+<h1 class="h3 mb-3">@Model.Name</h1>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+
+            <dt class="col-sm-3">Icon or image</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.IconOrImagePath) ? "-" : Model.IconOrImagePath)</dd>
+
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactive</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Doctors</dt>
+            <dd class="col-sm-9">
+                @Model.DoctorCount
+                @if (Model.DoctorCount > 0)
+                {
+                    <div class="form-text">This specialty cannot be deleted while doctors are linked to it. You can deactivate it instead.</div>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>

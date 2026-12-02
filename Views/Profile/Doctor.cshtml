@@ -1,0 +1,108 @@
+@model SmartClinic.ViewModels.Profiles.DoctorProfileFormViewModel
+@{
+    ViewData["Title"] = "My profile";
+
+    var name = Model.FullName.StartsWith("Dr. ") ? Model.FullName[4..] : Model.FullName;
+    var initial = name.Length > 0 ? name[0].ToString().ToUpper() : "?";
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_DoctorSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3">My profile</h1>
+
+        @* Read-only information: only the admin can change these *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row g-2 small">
+                    <div class="col-md-4"><span class="text-muted">Email</span><div class="fw-semibold">@Model.Email</div></div>
+                    <div class="col-md-4"><span class="text-muted">Specialty</span><div class="fw-semibold">@Model.SpecialtyName</div></div>
+                    <div class="col-md-4">
+                        <span class="text-muted">Account status</span>
+                        <div>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="form-text mt-2">Your email, specialty and account status are managed by the clinic administrator.</div>
+            </div>
+        </div>
+
+        <form asp-action="Doctor" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+                        {
+                            <img src="@Model.ExistingImagePath" alt="Profile image" class="rounded-circle me-3"
+                                 style="width:96px;height:96px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3"
+                                 style="width:96px;height:96px;font-size:2.2rem;">@initial</div>
+                        }
+                        <div class="flex-grow-1">
+                            <label asp-for="ImageFile" class="form-label"></label>
+                            <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                            <div class="form-text">JPG, PNG or WEBP, up to 2 MB. Leave empty to keep the current image.</div>
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" autocomplete="name" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" inputmode="numeric" autocomplete="tel" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="YearsOfExperience" class="form-label"></label>
+                        <input asp-for="YearsOfExperience" type="number" min="0" max="60" class="form-control" />
+                        <span asp-validation-for="YearsOfExperience" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Biography" class="form-label"></label>
+                        <textarea asp-for="Biography" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Biography" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="ConsultationInfo" class="form-label"></label>
+                        <textarea asp-for="ConsultationInfo" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="ConsultationInfo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save profile</button>
+            <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-secondary">
+                <i class="bi bi-key me-1"></i>Change password
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

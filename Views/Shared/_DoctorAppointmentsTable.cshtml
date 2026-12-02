@@ -1,0 +1,56 @@
+@model SmartClinic.ViewModels.Appointments.DoctorAppointmentsTableModel
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Patient</th>
+                <th>Phone</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.Date.ToString("ddd, dd MMM yyyy")</td>
+                    <td>@item.Time.ToString("HH:mm")</td>
+                    <td>@item.PatientName</td>
+                    <td>@item.PatientPhone</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)</td>
+                    <td><partial name="_StatusBadge" model="item.Status" /></td>
+                    <td class="text-end text-nowrap">
+                        @if (item.CanAccept)
+                        {
+                            <form asp-controller="DoctorAppointments" asp-action="Accept" asp-route-id="@item.Id"
+                                  asp-route-fromDashboard="@Model.FromDashboard" method="post" class="d-inline"
+                                  onsubmit="return confirm('Accept this appointment?');">
+                                <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                            </form>
+                        }
+                        @if (item.CanReject)
+                        {
+                            <form asp-controller="DoctorAppointments" asp-action="Reject" asp-route-id="@item.Id"
+                                  asp-route-fromDashboard="@Model.FromDashboard" method="post" class="d-inline"
+                                  onsubmit="return confirm('Reject this appointment? The time will be free for other patients.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                            </form>
+                        }
+                        @if (item.CanComplete)
+                        {
+                            <form asp-controller="DoctorAppointments" asp-action="Complete" asp-route-id="@item.Id"
+                                  asp-route-fromDashboard="@Model.FromDashboard" method="post" class="d-inline"
+                                  onsubmit="return confirm('Mark this appointment as completed?');">
+                                <button type="submit" class="btn btn-sm btn-primary">Complete</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

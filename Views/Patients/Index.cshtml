@@ -1,0 +1,130 @@
+@model SmartClinic.ViewModels.Admin.PatientIndexViewModel
+@{
+    ViewData["Title"] = "Patients";
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Status);
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_AdminSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <h1 class="h3 mb-1">Patients</h1>
+        <p class="text-muted">Patients register themselves on the public site. Only their status can be changed here.</p>
+
+        <form asp-action="Index" method="get" class="row g-2 mb-3">
+            <div class="col-sm-6 col-md-5 col-lg-5">
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="Search name, email or phone" />
+            </div>
+            <div class="col-sm-4 col-md-3 col-lg-3">
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="active" selected="@(Model.Status == "active")">Active</option>
+                    <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-dark"><i class="bi bi-search me-1"></i>Search</button>
+                @if (hasFilter)
+                {
+                    <a asp-action="Index" class="btn btn-link">Clear</a>
+                }
+            </div>
+        </form>
+
+        @if (!Model.Result.Items.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <p class="mb-0">@(hasFilter ? "No patients match your search or filter." : "No patients registered yet.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Gender</th>
+                            <th>Date of birth</th>
+                            <th>Registered</th>
+                            <th class="text-center">Appointments</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Result.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.FullName</td>
+                                <td>@item.Email</td>
+                                <td>@item.Phone</td>
+                                <td>@item.Gender</td>
+                                <td>@item.DateOfBirth.ToString("dd MMM yyyy")</td>
+                                <td>@item.RegisteredAt.ToString("dd MMM yyyy")</td>
+                                <td class="text-center">@item.AppointmentCount</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Details</a>
+
+                                    <form asp-action="ToggleActive" asp-route-id="@item.Id"
+                                          asp-route-isActive="@(!item.IsActive)" method="post" class="d-inline"
+                                          data-confirm="@(item.IsActive ? "Deactivate this patient? They will not be able to log in." : "Activate this patient?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                            @(item.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Result.TotalPages > 1)
+            {
+                <nav>
+                    <ul class="pagination justify-content-center">
+
+                        <li class="page-item @(Model.Result.Page == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@(Model.Result.Page - 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status">Previous</a>
+                        </li>
+
+                        @for (var p = 1; p <= Model.Result.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.Result.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@p"
+                                   asp-route-search="@Model.Search" asp-route-status="@Model.Status">@p</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Result.Page == Model.Result.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@(Model.Result.Page + 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status">Next</a>
+                        </li>
+
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>

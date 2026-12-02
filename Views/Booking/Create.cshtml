@@ -1,0 +1,58 @@
+@model SmartClinic.ViewModels.Booking.BookingFormViewModel
+@{
+    ViewData["Title"] = "Confirm appointment";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h3 mb-3">Confirm your appointment</h1>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Doctor</dt>
+                    <dd class="col-sm-8">@Model.DoctorName</dd>
+
+                    <dt class="col-sm-4">Specialty</dt>
+                    <dd class="col-sm-8">@Model.SpecialtyName</dd>
+
+                    <dt class="col-sm-4">Date</dt>
+                    <dd class="col-sm-8">@Model.Date?.ToString("dddd, dd MMMM yyyy")</dd>
+
+                    <dt class="col-sm-4">Time</dt>
+                    <dd class="col-sm-8">@Model.Time?.ToString("HH:mm")</dd>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ConsultationInfo))
+                    {
+                        <dt class="col-sm-4">Good to know</dt>
+                        <dd class="col-sm-8">@Model.ConsultationInfo</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            @* The chosen slot travels with the form. The server checks it again before saving. *@
+            <input type="hidden" asp-for="DoctorId" />
+            <input type="hidden" asp-for="Date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" asp-for="Time" value="@Model.Time?.ToString("HH:mm")" />
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"
+                          placeholder="Anything the doctor should know before the visit"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Confirm booking</button>
+            <a asp-controller="OurDoctors" asp-action="Profile" asp-route-id="@Model.DoctorId"
+               class="btn btn-outline-secondary">Back</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,87 @@
+@model SmartClinic.ViewModels.Doctors.DoctorFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" inputmode="numeric" autocomplete="tel" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        @if (Model.Id > 0)
+        {
+            <div class="form-text">Leave empty to keep the current password.</div>
+        }
+        else
+        {
+            <div class="form-text">At least 6 characters, with a letter and a digit.</div>
+        }
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="SpecialtyId" class="form-label"></label>
+        <select asp-for="SpecialtyId" asp-items="Model.SpecialtyOptions" class="form-select">
+            <option value="">Select specialty</option>
+        </select>
+        <span asp-validation-for="SpecialtyId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="YearsOfExperience" class="form-label"></label>
+        <input asp-for="YearsOfExperience" type="number" min="0" max="60" class="form-control" />
+        <span asp-validation-for="YearsOfExperience" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Biography" class="form-label"></label>
+    <textarea asp-for="Biography" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Biography" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ConsultationInfo" class="form-label"></label>
+    <textarea asp-for="ConsultationInfo" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="ConsultationInfo" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ImageFile" class="form-label"></label>
+
+    @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+    {
+        <div class="mb-2">
+            <img src="@Model.ExistingImagePath" alt="Current profile image" class="rounded"
+                 style="width:96px;height:96px;object-fit:cover;" />
+            <div class="form-text">Current image. Choose a new file only if you want to replace it.</div>
+        </div>
+    }
+
+    <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+    <div class="form-text">JPG, PNG or WEBP, up to 2 MB.</div>
+    <span asp-validation-for="ImageFile" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+</div>

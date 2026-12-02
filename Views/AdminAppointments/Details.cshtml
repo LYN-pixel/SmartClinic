@@ -1,0 +1,75 @@
+@model SmartClinic.ViewModels.Admin.AdminAppointmentDetailsViewModel
+@{
+    ViewData["Title"] = "Appointment details";
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_AdminSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">Appointment details</h1>
+            <partial name="_StatusBadge" model="Model.Status" />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold"><i class="bi bi-person me-2"></i>Patient</div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Name</dt>
+                            <dd class="col-sm-8">@Model.PatientName</dd>
+                            <dt class="col-sm-4">Email</dt>
+                            <dd class="col-sm-8">@Model.PatientEmail</dd>
+                            <dt class="col-sm-4">Phone</dt>
+                            <dd class="col-sm-8">@Model.PatientPhone</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold"><i class="bi bi-person-badge me-2"></i>Doctor</div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Name</dt>
+                            <dd class="col-sm-8">@Model.DoctorName</dd>
+                            <dt class="col-sm-4">Specialty</dt>
+                            <dd class="col-sm-8">@Model.SpecialtyName</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-calendar-event me-2"></i>Appointment</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Date</dt>
+                    <dd class="col-sm-9">@Model.Date.ToString("dddd, dd MMMM yyyy")</dd>
+                    <dt class="col-sm-3">Time</dt>
+                    <dd class="col-sm-9">@Model.Time.ToString("HH:mm")</dd>
+                    <dt class="col-sm-3">Patient's notes</dt>
+                    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</dd>
+                    <dt class="col-sm-3">Booked on</dt>
+                    <dd class="col-sm-9">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</dd>
+                    <dt class="col-sm-3">Last update</dt>
+                    <dd class="col-sm-9">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("dd MMM yyyy HH:mm") : "-")</dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.CanCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" asp-route-fromDetails="true" method="post" class="d-inline"
+                  data-confirm="Cancel this appointment? The time will be free for other patients.">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle me-1"></i>Cancel appointment</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+    </div>
+</div>

@@ -1,0 +1,117 @@
+@model SmartClinic.ViewModels.Content.ContactMessageIndexViewModel
+@{
+    ViewData["Title"] = "Contact messages";
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Status);
+}
+
+<div class="row">
+    <div class="col-lg-3"><partial name="_AdminSidebar" /></div>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">Contact messages</h1>
+            <span class="badge bg-@(Model.UnreadCount > 0 ? "danger" : "secondary")">@Model.UnreadCount unread</span>
+        </div>
+
+        <form asp-action="Index" method="get" class="row g-2 mb-3">
+            <div class="col-sm-6 col-md-5">
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="Search name, email, subject or message" />
+            </div>
+            <div class="col-sm-4 col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All messages</option>
+                    <option value="unread" selected="@(Model.Status == "unread")">Unread</option>
+                    <option value="read" selected="@(Model.Status == "read")">Read</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-dark"><i class="bi bi-search me-1"></i>Search</button>
+                @if (hasFilter)
+                {
+                    <a asp-action="Index" class="btn btn-link">Clear</a>
+                }
+            </div>
+        </form>
+
+        @if (!Model.Result.Items.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <p class="mb-0">@(hasFilter ? "No messages match your search or filter." : "No messages yet.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>Subject</th>
+                            <th>Received</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Result.Items)
+                        {
+                            <tr class="@(item.IsRead ? "" : "table-warning")">
+                                <td>
+                                    <div class="@(item.IsRead ? "" : "fw-bold")">@item.FullName</div>
+                                    <div class="small text-muted">@item.Email</div>
+                                </td>
+                                <td class="@(item.IsRead ? "" : "fw-bold")">@item.Subject</td>
+                                <td>@item.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                <td>
+                                    @if (item.IsRead)
+                                    {
+                                        <span class="badge bg-secondary">Read</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Unread</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-envelope-open me-1"></i>Open
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          data-confirm="Are you sure you want to delete this message?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Result.TotalPages > 1)
+            {
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(Model.Result.Page == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.Result.Page - 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status">Previous</a>
+                        </li>
+                        @for (var p = 1; p <= Model.Result.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.Result.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@p"
+                                   asp-route-search="@Model.Search" asp-route-status="@Model.Status">@p</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Result.Page == Model.Result.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.Result.Page + 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>

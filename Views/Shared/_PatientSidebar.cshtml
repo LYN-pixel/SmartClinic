@@ -1,0 +1,31 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string controller) => current == controller ? "active" : "";
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-success text-white fw-semibold">
+        <i class="bi bi-person-heart me-2"></i>Patient panel
+    </div>
+    <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action @Active("Dashboard")"
+           asp-controller="Dashboard" asp-action="Patient">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Profile")" asp-controller="Profile" asp-action="Patient">
+            <i class="bi bi-person-circle me-2"></i>My profile
+        </a>
+        <a class="list-group-item list-group-item-action @Active("OurDoctors")"
+           asp-controller="OurDoctors" asp-action="Index">
+            <i class="bi bi-search me-2"></i>Find a doctor
+        </a>
+        <a class="list-group-item list-group-item-action @Active("MyAppointments")"
+           asp-controller="MyAppointments" asp-action="Index">
+            <i class="bi bi-calendar-check me-2"></i>My appointments
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Account")"
+           asp-controller="Account" asp-action="ChangePassword">
+            <i class="bi bi-key me-2"></i>Change password
+        </a>
+    </div>
+</div>

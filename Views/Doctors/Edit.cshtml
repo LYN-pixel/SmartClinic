@@ -1,0 +1,23 @@
+@model SmartClinic.ViewModels.Doctors.DoctorFormViewModel
+@{
+    ViewData["Title"] = "Edit doctor";
+}
+
+<h1 class="h3 mb-3">Edit doctor</h1>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    @* These travel with the form so the POST action knows which doctor and which image *@
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ExistingImagePath" />
+
+    <partial name="_FormFields" model="Model" />
+
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,80 @@
+@model SmartClinic.ViewModels.Content.SettingsFormViewModel
+@{
+    ViewData["Title"] = "Website settings";
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_AdminSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <h1 class="h3 mb-1">Website settings</h1>
+        <p class="text-muted">These texts appear on the public Home page, the footer and the navbar.</p>
+
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Home page</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="ClinicName" class="form-label"></label>
+                        <input asp-for="ClinicName" class="form-control" />
+                        <span asp-validation-for="ClinicName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="HeroTitle" class="form-label"></label>
+                        <input asp-for="HeroTitle" class="form-control" />
+                        <span asp-validation-for="HeroTitle" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="HeroText" class="form-label"></label>
+                        <textarea asp-for="HeroText" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="HeroText" class="text-danger"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="AboutText" class="form-label"></label>
+                        <textarea asp-for="AboutText" class="form-control" rows="5"></textarea>
+                        <span asp-validation-for="AboutText" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Contact details</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="WorkingHours" class="form-label"></label>
+                        <input asp-for="WorkingHours" class="form-control" />
+                        <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save settings</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">View the Home page</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

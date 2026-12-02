@@ -1,0 +1,62 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string controller) => current == controller ? "active" : "";
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white fw-semibold">
+        <i class="bi bi-shield-lock me-2"></i>Admin panel
+    </div>
+    <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action @Active("Dashboard")"
+           asp-controller="Dashboard" asp-action="Admin">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Profile")" asp-controller="Profile" asp-action="Admin">
+            <i class="bi bi-person-circle me-2"></i>My profile
+        </a>
+        <a class="list-group-item list-group-item-action @Active("AdminAppointments")"
+           asp-controller="AdminAppointments" asp-action="Index">
+            <i class="bi bi-calendar-check me-2"></i>Appointments
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Doctors")"
+           asp-controller="Doctors" asp-action="Index">
+            <i class="bi bi-person-badge me-2"></i>Doctors
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Patients")"
+           asp-controller="Patients" asp-action="Index">
+            <i class="bi bi-people me-2"></i>Patients
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Specialties")"
+           asp-controller="Specialties" asp-action="Index">
+            <i class="bi bi-heart-pulse me-2"></i>Specialties
+        </a>
+
+        <div class="list-group-item small text-uppercase text-muted fw-semibold bg-light">Website content</div>
+        <a class="list-group-item list-group-item-action @Active("WebsiteSettings")"
+           asp-controller="WebsiteSettings" asp-action="Edit">
+            <i class="bi bi-gear me-2"></i>Settings
+        </a>
+        <a class="list-group-item list-group-item-action @Active("ClinicServices")"
+           asp-controller="ClinicServices" asp-action="Index">
+            <i class="bi bi-list-check me-2"></i>Services
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Testimonials")"
+           asp-controller="Testimonials" asp-action="Index">
+            <i class="bi bi-chat-quote me-2"></i>Testimonials
+        </a>
+        <a class="list-group-item list-group-item-action @Active("ContactMessages")"
+           asp-controller="ContactMessages" asp-action="Index">
+            <i class="bi bi-envelope me-2"></i>Contact messages
+        </a>
+
+        <a class="list-group-item list-group-item-action"
+           asp-controller="Dashboard" asp-action="Admin" asp-fragment="charts">
+            <i class="bi bi-bar-chart me-2"></i>Reports
+        </a>
+        <a class="list-group-item list-group-item-action @Active("Account")"
+           asp-controller="Account" asp-action="ChangePassword">
+            <i class="bi bi-key me-2"></i>Change password
+        </a>
+    </div>
+</div>

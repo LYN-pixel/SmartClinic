@@ -1,0 +1,22 @@
+@model SmartClinic.ViewModels.Specialties.SpecialtyFormViewModel
+@{
+    ViewData["Title"] = "Edit specialty";
+}
+
+<h1 class="h3 mb-3">Edit specialty</h1>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    @* The Id travels with the form so the POST action knows which specialty to update *@
+    <input type="hidden" asp-for="Id" />
+
+    <partial name="_FormFields" model="Model" />
+
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

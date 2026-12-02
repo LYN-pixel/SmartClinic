@@ -1,0 +1,115 @@
+@using SmartClinic.Models
+@model SmartClinic.ViewModels.Directory.DoctorProfileViewModel
+@{
+    ViewData["Title"] = Model.FullName;
+
+    var name = Model.FullName.StartsWith("Dr. ") ? Model.FullName[4..] : Model.FullName;
+    var initial = name.Length > 0 ? name[0].ToString().ToUpper() : "?";
+
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var isPatient = User.IsInRole(RoleNames.Patient);
+
+    // Anonymous visitors may click a slot (they are asked to log in first). Doctors and admins cannot book.
+    var canBook = !isLoggedIn || isPatient;
+}
+
+<a asp-action="Index" class="text-decoration-none small">&larr; Back to all doctors</a>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="@Model.FullName" class="rounded-circle mb-3"
+                         style="width:140px;height:140px;object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width:140px;height:140px;font-size:3rem;">@initial</div>
+                }
+
+                <h1 class="h4 mb-1">@Model.FullName</h1>
+                <span class="badge bg-info text-dark mb-2">@Model.SpecialtyName</span>
+                <div class="text-muted mb-3">@Model.YearsOfExperience years of experience</div>
+
+                <div class="text-start">
+                    <h2 class="h6">About</h2>
+                    <p class="small">@(string.IsNullOrWhiteSpace(Model.Biography) ? "No biography has been added yet." : Model.Biography)</p>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ConsultationInfo))
+                    {
+                        <h2 class="h6">Consultation information</h2>
+                        <p class="small mb-0">@Model.ConsultationInfo</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Book an appointment</h2>
+
+                @if (!Model.AvailableDates.Any())
+                {
+                    <p class="text-muted mb-0">This doctor has no available times right now. Please check again later.</p>
+                }
+                else
+                {
+                    @if (isLoggedIn && !isPatient)
+                    {
+                        <div class="alert alert-info small">Only patients can book appointments.</div>
+                    }
+                    else if (!isLoggedIn)
+                    {
+                        <div class="alert alert-info small">
+                            You will be asked to <a asp-controller="Account" asp-action="Login">log in</a>
+                            or <a asp-controller="Account" asp-action="Register">register</a> before you confirm.
+                        </div>
+                    }
+
+                    <h3 class="h6">1. Choose a date</h3>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var day in Model.AvailableDates)
+                        {
+                            <a asp-action="Profile" asp-route-id="@Model.Id"
+                               asp-route-date="@day.ToString("yyyy-MM-dd")"
+                               class="btn btn-sm @(day == Model.SelectedDate ? "btn-primary" : "btn-outline-primary")">
+                                @day.ToString("ddd dd MMM")
+                            </a>
+                        }
+                    </div>
+
+                    <h3 class="h6">2. Choose a time on @Model.SelectedDate?.ToString("dddd, dd MMMM yyyy")</h3>
+                    @if (!Model.FreeSlots.Any())
+                    {
+                        <p class="text-muted">No free times on this date.</p>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var slot in Model.FreeSlots)
+                            {
+                                if (canBook)
+                                {
+                                    <a asp-controller="Booking" asp-action="Create"
+                                       asp-route-doctorId="@Model.Id"
+                                       asp-route-date="@Model.SelectedDate?.ToString("yyyy-MM-dd")"
+                                       asp-route-time="@slot.ToString("HH:mm")"
+                                       class="btn btn-outline-success">@slot.ToString("HH:mm")</a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-outline-secondary" disabled>@slot.ToString("HH:mm")</button>
+                                }
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

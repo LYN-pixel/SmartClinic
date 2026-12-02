@@ -1,0 +1,240 @@
+@model SmartClinic.ViewModels.Admin.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_AdminSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <div class="bg-dark text-white rounded p-3 mb-4 d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h4 mb-0">Clinic overview</h1>
+                <div class="small text-white-50">Welcome, @User.Identity!.Name</div>
+            </div>
+            <i class="bi bi-hospital fs-1 text-white-50"></i>
+        </div>
+
+        @* ---------- 8 statistic cards: every card opens the matching list ---------- *@
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <a asp-controller="Doctors" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-primary h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-person-badge fs-3 text-primary"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.TotalDoctors</div>
+                            <div class="small text-muted">Total doctors</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="Patients" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-success h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-people fs-3 text-success"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.TotalPatients</div>
+                            <div class="small text-muted">Total patients</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="AdminAppointments" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-dark h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-calendar3 fs-3 text-dark"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.TotalAppointments</div>
+                            <div class="small text-muted">Total appointments</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="Specialties" asp-action="Index" class="text-decoration-none">
+                    <div class="card border-info h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-heart-pulse fs-3 text-info"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.SpecialtiesCount</div>
+                            <div class="small text-muted">Specialties</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <a asp-controller="AdminAppointments" asp-action="Index" asp-route-status="Pending" class="text-decoration-none">
+                    <div class="card border-warning h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-hourglass-split fs-3 text-warning"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.PendingCount</div>
+                            <div class="small text-muted">Pending</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="AdminAppointments" asp-action="Index" asp-route-status="Accepted" class="text-decoration-none">
+                    <div class="card border-primary h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-check-circle fs-3 text-primary"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.AcceptedCount</div>
+                            <div class="small text-muted">Accepted</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="AdminAppointments" asp-action="Index" asp-route-status="Completed" class="text-decoration-none">
+                    <div class="card border-success h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-patch-check fs-3 text-success"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.CompletedCount</div>
+                            <div class="small text-muted">Completed</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a asp-controller="AdminAppointments" asp-action="Index" asp-route-status="Cancelled" class="text-decoration-none">
+                    <div class="card border-secondary h-100 shadow-sm">
+                        <div class="card-body py-3 text-center">
+                            <i class="bi bi-x-circle fs-3 text-secondary"></i>
+                            <div class="fs-3 fw-semibold text-dark">@Model.CancelledCount</div>
+                            <div class="small text-muted">Cancelled</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        @* ---------- charts (the data comes from the database, see AdminDashboardService) ---------- *@
+        <div id="charts" class="row g-3 mb-4">
+            <div class="col-lg-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h6">Appointments by month (@Model.Year)</h2>
+                        <canvas id="monthChart" height="160"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h6">Appointments by status</h2>
+                        <canvas id="statusChart" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h6">Appointments per doctor</h2>
+                        @if (!Model.DoctorValues.Any())
+                        {
+                            <div class="text-muted">No appointments yet.</div>
+                        }
+                        else
+                        {
+                            <canvas id="doctorChart" height="110"></canvas>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ---------- latest appointments ---------- *@
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Latest appointments</h2>
+            <a asp-controller="AdminAppointments" asp-action="Index" class="small">View all</a>
+        </div>
+
+        @if (!Model.Latest.Any())
+        {
+            <div class="text-center text-muted py-4">No appointments yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Latest)
+                        {
+                            <tr>
+                                <td>@item.PatientName</td>
+                                <td>@item.DoctorName</td>
+                                <td>@item.Date.ToString("ddd, dd MMM yyyy")</td>
+                                <td>@item.Time.ToString("HH:mm")</td>
+                                <td><partial name="_StatusBadge" model="item.Status" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @* Chart.js, pinned version. For an offline demo download this file into wwwroot/lib/chartjs and change the src. *@
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        // All numbers below are written by the server from database queries: nothing is typed by hand.
+        var byMonth = @Json.Serialize(Model.AppointmentsByMonth);
+        var statusLabels = @Json.Serialize(Model.StatusLabels);
+        var statusValues = @Json.Serialize(Model.StatusValues);
+        var doctorLabels = @Json.Serialize(Model.DoctorLabels);
+        var doctorValues = @Json.Serialize(Model.DoctorValues);
+
+        // One colour per status, the same as the badges: Pending, Accepted, Rejected, Completed, Cancelled
+        var statusColors = ['#ffc107', '#0d6efd', '#dc3545', '#198754', '#6c757d'];
+
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{ label: 'Appointments', data: byMonth, backgroundColor: '#0d6efd' }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{ data: statusValues, backgroundColor: statusColors }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+
+        var doctorCanvas = document.getElementById('doctorChart');
+        if (doctorCanvas) {
+            new Chart(doctorCanvas, {
+                type: 'bar',
+                data: {
+                    labels: doctorLabels,
+                    datasets: [{ label: 'Appointments', data: doctorValues, backgroundColor: '#198754' }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+    </script>
+}

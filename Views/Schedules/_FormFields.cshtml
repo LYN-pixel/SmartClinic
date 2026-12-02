@@ -1,0 +1,37 @@
+@model SmartClinic.ViewModels.Schedules.ScheduleFormViewModel
+
+<div class="mb-3">
+    <label asp-for="AvailableDate" class="form-label"></label>
+    <input asp-for="AvailableDate" type="date" class="form-control"
+           value="@Model.AvailableDate?.ToString("yyyy-MM-dd")"
+           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    <span asp-validation-for="AvailableDate" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" type="time" class="form-control"
+               value="@Model.StartTime?.ToString("HH:mm")" />
+        <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input asp-for="EndTime" type="time" class="form-control"
+               value="@Model.EndTime?.ToString("HH:mm")" />
+        <span asp-validation-for="EndTime" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="SlotMinutes" class="form-label"></label>
+    <input asp-for="SlotMinutes" type="number" min="5" max="240" step="5" class="form-control" />
+    <div class="form-text">Bookable slots are generated between the start and end time, one every this many minutes.</div>
+    <span asp-validation-for="SlotMinutes" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsAvailable" class="form-check-input" />
+    <label asp-for="IsAvailable" class="form-check-label"></label>
+</div>

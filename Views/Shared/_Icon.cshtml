@@ -1,0 +1,16 @@
+@model string
+
+@* Renders a Bootstrap icon class (bi-heart-pulse), an image path (/uploads/...) or a default icon.
+   Usage: <partial name="_Icon" model="@(item.IconOrImagePath ?? "")" /> *@
+@if (!string.IsNullOrWhiteSpace(Model) && Model.StartsWith("bi-"))
+{
+    <i class="bi @Model fs-1 text-primary"></i>
+}
+else if (!string.IsNullOrWhiteSpace(Model) && Model.StartsWith("/"))
+{
+    <img src="@Model" alt="" style="height:48px;width:48px;object-fit:contain;" />
+}
+else
+{
+    <i class="bi bi-heart-pulse fs-1 text-primary"></i>
+}

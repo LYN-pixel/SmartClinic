@@ -1,0 +1,117 @@
+@model SmartClinic.ViewModels.Directory.DoctorDirectoryIndexViewModel
+@{
+    ViewData["Title"] = "Our doctors";
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.SearchTerm) || Model.SpecialtyId.HasValue;
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-1">Our doctors</h1>
+    <p class="text-muted mb-0">Find the right doctor and book an appointment online.</p>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-sm-6 col-md-5 col-lg-4">
+        <input type="text" name="search" value="@Model.SearchTerm"
+               class="form-control" placeholder="Search by doctor name" />
+    </div>
+    <div class="col-sm-4 col-md-3 col-lg-3">
+        <select asp-for="SpecialtyId" asp-items="Model.SpecialtyOptions" class="form-select">
+            <option value="">All specialties</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if (hasFilter)
+        {
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Result.Items.Any())
+{
+    <div class="text-center text-muted py-5">
+        @if (hasFilter)
+        {
+            <p class="mb-2">No doctor matches your search.</p>
+            <a asp-action="Index" class="btn btn-outline-primary btn-sm">Show all doctors</a>
+        }
+        else
+        {
+            <p class="mb-0">No doctors are available at the moment.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+        @foreach (var doctor in Model.Result.Items)
+        {
+            var name = doctor.FullName.StartsWith("Dr. ") ? doctor.FullName[4..] : doctor.FullName;
+            var initial = name.Length > 0 ? name[0].ToString().ToUpper() : "?";
+            var bio = string.IsNullOrWhiteSpace(doctor.Biography)
+                ? ""
+                : (doctor.Biography.Length > 110 ? doctor.Biography[..110] + "..." : doctor.Biography);
+
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        @if (!string.IsNullOrEmpty(doctor.ImagePath))
+                        {
+                            <img src="@doctor.ImagePath" alt="@doctor.FullName" class="rounded-circle mb-3"
+                                 style="width:96px;height:96px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                 style="width:96px;height:96px;font-size:2.2rem;">@initial</div>
+                        }
+
+                        <h2 class="h5 mb-1">@doctor.FullName</h2>
+                        <span class="badge bg-info text-dark mb-2">@doctor.SpecialtyName</span>
+                        <div class="text-muted small mb-2">@doctor.YearsOfExperience years of experience</div>
+                        <p class="small mb-0">@bio</p>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3 text-center">
+                        <a asp-action="Profile" asp-route-id="@doctor.Id" class="btn btn-outline-primary btn-sm">
+                            View profile and book
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Result.TotalPages > 1)
+    {
+        <nav>
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(Model.Result.Page == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(Model.Result.Page - 1)"
+                       asp-route-search="@Model.SearchTerm"
+                       asp-route-specialtyId="@Model.SpecialtyId">Previous</a>
+                </li>
+
+                @for (var p = 1; p <= Model.Result.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Result.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@p"
+                           asp-route-search="@Model.SearchTerm"
+                           asp-route-specialtyId="@Model.SpecialtyId">@p</a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Result.Page == Model.Result.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(Model.Result.Page + 1)"
+                       asp-route-search="@Model.SearchTerm"
+                       asp-route-specialtyId="@Model.SpecialtyId">Next</a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+}

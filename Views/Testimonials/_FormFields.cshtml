@@ -1,0 +1,29 @@
+@model SmartClinic.ViewModels.Content.TestimonialFormViewModel
+
+<div class="mb-3">
+    <label asp-for="PatientName" class="form-label"></label>
+    <input asp-for="PatientName" class="form-control" />
+    <span asp-validation-for="PatientName" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Message" class="form-label"></label>
+    <textarea asp-for="Message" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Message" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Rating" class="form-label"></label>
+    <select asp-for="Rating" class="form-select">
+        @for (var stars = 5; stars >= 1; stars--)
+        {
+            <option value="@stars">@stars @(stars == 1 ? "star" : "stars")</option>
+        }
+    </select>
+    <span asp-validation-for="Rating" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsVisible" class="form-check-input" />
+    <label asp-for="IsVisible" class="form-check-label"></label>
+</div>

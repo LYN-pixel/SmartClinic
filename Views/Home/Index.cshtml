@@ -1,0 +1,177 @@
+@model SmartClinic.ViewModels.Content.HomePageViewModel
+@{
+    ViewData["Title"] = "Home";
+    var settings = Model.Settings;
+}
+
+@* ---------- Hero ---------- *@
+<section class="bg-primary text-white rounded-3 p-4 p-md-5 mb-5 text-center">
+    <h1 class="display-5 fw-semibold">@settings.HeroTitle</h1>
+    <p class="lead mb-4">@settings.HeroText</p>
+    <a asp-controller="OurDoctors" asp-action="Index" class="btn btn-light btn-lg">
+        <i class="bi bi-calendar-check me-1"></i>Book an appointment
+    </a>
+</section>
+
+@* ---------- Medical specialties (each card opens the doctor list filtered by that specialty) ---------- *@
+@if (Model.Specialties.Any())
+{
+    <section class="mb-5">
+        <h2 class="h3 mb-3 text-center">Medical specialties</h2>
+        <div class="row g-3">
+            @foreach (var specialty in Model.Specialties)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a asp-controller="OurDoctors" asp-action="Index" asp-route-specialtyId="@specialty.Id"
+                       class="text-decoration-none">
+                        <div class="card h-100 shadow-sm text-center">
+                            <div class="card-body">
+                                <partial name="_Icon" model="@(specialty.IconOrImagePath ?? "")" />
+                                <h3 class="h6 mt-2 mb-1 text-dark">@specialty.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(specialty.Description))
+                                {
+                                    <p class="small text-muted mb-0">@specialty.Description</p>
+                                }
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@* ---------- Featured doctors ---------- *@
+@if (Model.FeaturedDoctors.Any())
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h3 mb-0">Featured doctors</h2>
+            <a asp-controller="OurDoctors" asp-action="Index">View all doctors</a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var doctor in Model.FeaturedDoctors)
+            {
+                var name = doctor.FullName.StartsWith("Dr. ") ? doctor.FullName[4..] : doctor.FullName;
+                var initial = name.Length > 0 ? name[0].ToString().ToUpper() : "?";
+
+                <div class="col">
+                    <div class="card h-100 shadow-sm text-center">
+                        <div class="card-body">
+                            @if (!string.IsNullOrEmpty(doctor.ImagePath))
+                            {
+                                <img src="@doctor.ImagePath" alt="@doctor.FullName" class="rounded-circle mb-3"
+                                     style="width:96px;height:96px;object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                     style="width:96px;height:96px;font-size:2.2rem;">@initial</div>
+                            }
+                            <h3 class="h5 mb-1">@doctor.FullName</h3>
+                            <span class="badge bg-info text-dark mb-2">@doctor.SpecialtyName</span>
+                            <div class="small text-muted">@doctor.YearsOfExperience years of experience</div>
+                        </div>
+                        <div class="card-footer bg-white border-0 pb-3">
+                            <a asp-controller="OurDoctors" asp-action="Profile" asp-route-id="@doctor.Id"
+                               class="btn btn-outline-primary btn-sm">View profile and book</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@* ---------- Services (managed by the admin) ---------- *@
+@if (Model.Services.Any())
+{
+    <section id="services" class="mb-5">
+        <h2 class="h3 mb-3 text-center">Our services</h2>
+        <div class="row g-3">
+            @foreach (var service in Model.Services)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex">
+                            <div class="me-3"><partial name="_Icon" model="@(service.IconOrImagePath ?? "")" /></div>
+                            <div>
+                                <h3 class="h6 mb-1">@service.Title</h3>
+                                <p class="small text-muted mb-0">@service.Description</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@* ---------- About ---------- *@
+<section id="about" class="mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h2 class="h3 mb-3">About @settings.ClinicName</h2>
+            <p class="text-muted" style="white-space:pre-line;">@settings.AboutText</p>
+        </div>
+    </div>
+</section>
+
+@* ---------- Testimonials (only the ones the admin made visible) ---------- *@
+@if (Model.Testimonials.Any())
+{
+    <section class="mb-5">
+        <h2 class="h3 mb-3 text-center">What our patients say</h2>
+        <div class="row g-3">
+            @foreach (var testimonial in Model.Testimonials)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="text-warning mb-2" aria-label="Rating @testimonial.Rating out of 5">
+                                @for (var star = 1; star <= 5; star++)
+                                {
+                                    <i class="bi @(star <= testimonial.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                            </div>
+                            <p class="mb-3">&ldquo;@testimonial.Message&rdquo;</p>
+                            <div class="small fw-semibold">@testimonial.PatientName</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@* ---------- Contact ---------- *@
+<section id="contact" class="mb-3">
+    <h2 class="h3 mb-3 text-center">Contact us</h2>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h3 class="h6">Get in touch</h3>
+                    <p class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i>@settings.Address</p>
+                    <p class="mb-2"><i class="bi bi-telephone text-primary me-2"></i>@settings.Phone</p>
+                    <p class="mb-2"><i class="bi bi-envelope text-primary me-2"></i>@settings.Email</p>
+                    <p class="mb-0"><i class="bi bi-clock text-primary me-2"></i>@settings.WorkingHours</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 mb-3">Send us a message</h3>
+                    <partial name="_ContactForm" model="Model.ContactForm" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

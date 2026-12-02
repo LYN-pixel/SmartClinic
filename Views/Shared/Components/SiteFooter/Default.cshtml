@@ -1,0 +1,37 @@
+@model SmartClinic.ViewModels.Content.SiteSettingsViewModel
+
+<footer class="border-top bg-light mt-5 pt-4 pb-3">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h2 class="h6 fw-semibold">@Model.ClinicName</h2>
+                <p class="small text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>@Model.Address</p>
+                <p class="small text-muted mb-1"><i class="bi bi-telephone me-1"></i>@Model.Phone</p>
+                <p class="small text-muted mb-0"><i class="bi bi-envelope me-1"></i>@Model.Email</p>
+            </div>
+
+            <div class="col-md-4">
+                <h2 class="h6 fw-semibold">Quick links</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a></li>
+                    <li><a asp-controller="OurDoctors" asp-action="Index" class="text-decoration-none">Our doctors</a></li>
+                    <li><a asp-controller="Home" asp-action="Index" asp-fragment="contact" class="text-decoration-none">Contact us</a></li>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <li><a asp-controller="Account" asp-action="Login" class="text-decoration-none">Login</a></li>
+                        <li><a asp-controller="Account" asp-action="Register" class="text-decoration-none">Register</a></li>
+                    }
+                </ul>
+            </div>
+
+            <div class="col-md-4">
+                <h2 class="h6 fw-semibold">Working hours</h2>
+                <p class="small text-muted mb-0"><i class="bi bi-clock me-1"></i>@Model.WorkingHours</p>
+            </div>
+        </div>
+
+        <div class="text-center small text-muted border-top pt-3 mt-4">
+            &copy; @DateTime.Now.Year @Model.ClinicName. All rights reserved.
+        </div>
+    </div>
+</footer>

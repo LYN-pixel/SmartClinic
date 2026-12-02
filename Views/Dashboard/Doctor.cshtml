@@ -1,0 +1,75 @@
+@using SmartClinic.ViewModels.Appointments
+@model DoctorDashboardViewModel
+@{
+    ViewData["Title"] = "Doctor dashboard";
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_DoctorSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3">Welcome, @User.Identity!.Name</h1>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md">
+                <div class="card text-center border-primary h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-semibold text-primary">@Model.TodayCount</div>
+                        <div class="small text-muted">Today</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card text-center border-warning h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-semibold text-warning">@Model.PendingCount</div>
+                        <div class="small text-muted">Pending</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card text-center border-info h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-semibold text-info">@Model.AcceptedCount</div>
+                        <div class="small text-muted">Accepted</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card text-center border-success h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-semibold text-success">@Model.CompletedCount</div>
+                        <div class="small text-muted">Completed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card text-center border-secondary h-100">
+                    <div class="card-body py-3">
+                        <div class="fs-2 fw-semibold text-secondary">@Model.CancelledCount</div>
+                        <div class="small text-muted">Cancelled</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Upcoming appointments</h2>
+            <a asp-controller="DoctorAppointments" asp-action="Index" class="small">View all</a>
+        </div>
+
+        @if (!Model.Upcoming.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <p class="mb-0">No upcoming appointments.</p>
+            </div>
+        }
+        else
+        {
+            <partial name="_DoctorAppointmentsTable"
+                     model="new DoctorAppointmentsTableModel { Items = Model.Upcoming, FromDashboard = true }" />
+        }
+    </div>
+</div>

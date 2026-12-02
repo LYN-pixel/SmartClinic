@@ -1,0 +1,151 @@
+@using SmartClinic.Models.Enums
+@model SmartClinic.ViewModels.Admin.AdminAppointmentIndexViewModel
+@{
+    ViewData["Title"] = "Appointments";
+    var fromText = Model.From?.ToString("yyyy-MM-dd");
+    var toText = Model.To?.ToString("yyyy-MM-dd");
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <partial name="_AdminSidebar" />
+    </div>
+
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3">Appointments</h1>
+
+        @* Search + 3 filters, all combinable *@
+        <form asp-action="Index" method="get" class="row g-2 mb-3">
+            <div class="col-md-6 col-lg-4">
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="Search patient or doctor name" />
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var status in Enum.GetValues<AppointmentStatus>())
+                    {
+                        <option value="@status" selected="@(Model.Status == status)">@status</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <select name="doctorId" class="form-select">
+                    <option value="">All doctors</option>
+                    @foreach (var doctor in Model.DoctorOptions)
+                    {
+                        <option value="@doctor.Value" selected="@(doctor.Value == Model.DoctorId?.ToString())">@doctor.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-2"></div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="input-group">
+                    <span class="input-group-text">From</span>
+                    <input type="date" name="from" value="@fromText" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="input-group">
+                    <span class="input-group-text">To</span>
+                    <input type="date" name="to" value="@toText" class="form-control" />
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-dark"><i class="bi bi-funnel me-1"></i>Filter</button>
+                @if (Model.HasFilter)
+                {
+                    <a asp-action="Index" class="btn btn-link">Clear</a>
+                }
+            </div>
+        </form>
+
+        @if (!Model.Result.Items.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <p class="mb-0">@(Model.HasFilter ? "No appointments match your search or filters." : "No appointments yet.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Specialty</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Result.Items)
+                        {
+                            <tr>
+                                <td>@item.PatientName</td>
+                                <td>@item.DoctorName</td>
+                                <td>@item.SpecialtyName</td>
+                                <td>@item.Date.ToString("ddd, dd MMM yyyy")</td>
+                                <td>@item.Time.ToString("HH:mm")</td>
+                                <td><partial name="_StatusBadge" model="item.Status" /></td>
+                                <td>@item.CreatedAt.ToString("dd MMM yyyy")</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Details</a>
+
+                                    @if (item.CanCancel)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline"
+                                              data-confirm="Cancel this appointment? The time will be free for other patients.">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-circle me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Result.TotalPages > 1)
+            {
+                <nav>
+                    <ul class="pagination justify-content-center">
+
+                        <li class="page-item @(Model.Result.Page == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@(Model.Result.Page - 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status"
+                               asp-route-doctorId="@Model.DoctorId" asp-route-from="@fromText" asp-route-to="@toText">Previous</a>
+                        </li>
+
+                        @for (var p = 1; p <= Model.Result.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.Result.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@p"
+                                   asp-route-search="@Model.Search" asp-route-status="@Model.Status"
+                                   asp-route-doctorId="@Model.DoctorId" asp-route-from="@fromText" asp-route-to="@toText">@p</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Result.Page == Model.Result.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@(Model.Result.Page + 1)"
+                               asp-route-search="@Model.Search" asp-route-status="@Model.Status"
+                               asp-route-doctorId="@Model.DoctorId" asp-route-from="@fromText" asp-route-to="@toText">Next</a>
+                        </li>
+
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>
